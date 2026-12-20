@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pat the Cat</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Pat the Cat</p>
+        <h1>Кот-компаньон</h1>
+        <p class="subtitle">Гладьте кота и слушайте «Pat»</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="art-glow"></span>
+        <img src="assets/cat.png" alt="">
+      </div>
+    </header>
+
+    <button type="button" class="card toggle-card" id="toggle" role="switch" aria-checked="false" aria-labelledby="toggleLabel">
+      <span class="toggle-text">
+        <span class="label" id="toggleLabel">Кот на странице</span>
+        <span class="hint" id="statusText">Выключен</span>
+      </span>
+      <span class="switch" aria-hidden="true"><span class="switch-thumb"></span></span>
+    </button>
+
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <section class="stats" aria-label="Счётчик поглаживаний">
+      <div class="stats-copy">
+        <span class="stats-label">Всего поглаживаний</span>
+        <span class="stats-note">Общий для всех вкладок и после перезапуска.</span>
+      </div>
+      <div class="stats-value" id="clicksValue">0</div>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Разделы настроек">
+      <button type="button" class="tab is-active" id="tabCat" role="tab" aria-selected="true" aria-controls="panelCat">Кот</button>
+      <button type="button" class="tab" id="tabHand" role="tab" aria-selected="false" aria-controls="panelHand" tabindex="-1">Рука</button>
+      <button type="button" class="tab" id="tabWobble" role="tab" aria-selected="false" aria-controls="panelWobble" tabindex="-1">Wobble</button>
+    </div>
+
+    <section class="card settings" aria-label="Настройки">
+      <div class="tab-panel" id="panelCat" role="tabpanel" aria-labelledby="tabCat">
+        <div class="range-grid">
+          <div class="field field-compact">
+            <div class="field-head">
+              <label class="label" for="volume">Громкость</label>
+              <output class="value" id="volumeValue" for="volume">70%</output>
+            </div>
+            <input type="range" id="volume" min="0" max="100" step="1" value="70" aria-label="Громкость звука Pat">
+          </div>
+
+          <div class="field field-compact">
+            <div class="field-head">
+              <label class="label" for="pitch">Разброс тона</label>
+              <output class="value" id="pitchValue" for="pitch">±2 пт</output>
+            </div>
+            <input type="range" id="pitch" min="0" max="12" step="1" value="2" title="Случайное отклонение высоты тона при каждом клике: ±2 полутона" aria-label="Разброс тона, полутонов в каждую сторону">
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label class="label" for="size">Размер кота</label>
+            <output class="value" id="sizeValue" for="size">320 px</output>
+          </div>
+          <input type="range" id="size" min="120" max="520" step="10" value="320" aria-label="Размер кота">
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label class="label" for="hitboxPercent">Границы нажатия</label>
+            <output class="value" id="hitboxPercentValue" for="hitboxPercent">100%</output>
+          </div>
+          <input type="range" id="hitboxPercent" min="20" max="200" step="5" value="100" title="Сторона квадратной области нажатия в % от большей стороны картинки. Квадрат расположен по центру; клики вне него проходят на сайт. Рамки перемещения картинки совпадают с рамками хитбокса." aria-label="Границы нажатия: сторона квадратного хитбокса в процентах от большей стороны картинки">
+          <span class="field-hint">Рамки перемещения картинки совпадают с этим квадратом: в край окна упирается хитбокс.</span>
+        </div>
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <div class="cat-image-row">
+          <div class="thumb" aria-hidden="true">
+            <img id="catThumb" src="assets/cat.png" alt="">
+          </div>
+          <div class="cat-image-text">
+            <span class="label label-small">Картинка кота</span>
+            <span class="hint" id="catImageName">Исходный кот</span>
+          </div>
+          <div class="cat-image-actions">
+            <label class="mini-btn" for="catFile" id="catFileLabel" title="PNG, WebP, JPG, GIF, AVIF или BMP; до 15 МБ">Выбрать</label>
+            <input type="file" id="catFile" class="visually-hidden-input" accept="image/png,image/webp,image/jpeg,image/gif,image/avif,image/bmp" tabindex="-1">
+            <button type="button" class="mini-btn mini-btn-ghost" id="resetCatImage" hidden>Исходный</button>
+          </div>
+        </div>
+
+        <div class="cat-image-row sound-row">
+          <div class="thumb sound-thumb" aria-hidden="true"><span class="sound-note">♪</span></div>
+          <div class="cat-image-text">
+            <span class="label label-small">Свой звук</span>
+            <span class="hint" id="soundName">Звуки Pat (6)</span>
+          </div>
+          <div class="cat-image-actions">
+            <label class="mini-btn" for="soundFile" id="soundFileLabel" title="MP3, WAV, OGG, M4A, AAC, FLAC, OPUS или WebM; до 15 МБ">Выбрать</label>
+            <input type="file" id="soundFile" class="visually-hidden-input" accept="audio/*,.mp3,.wav,.ogg,.oga,.m4a,.aac,.flac,.opus,.webm" tabindex="-1">
+            <button type="button" class="mini-btn mini-btn-ghost" id="resetSound" hidden>Убрать</button>
+          </div>
+        </div>
+
+        <button type="button" class="ghost-btn" id="resetPosition">Вернуть кота на место</button>
+      </div>
+
+      <div class="tab-panel" id="panelHand" role="tabpanel" aria-labelledby="tabHand" hidden>
+        <div class="subsection-head">
+          <span class="sub-label" id="handSettingsLabel">Положение и размер руки</span>
+          <button type="button" class="link-btn" id="resetHand" disabled>Сбросить</button>
+        </div>
+
+        <div class="hand-grid">
+          <div class="field field-compact">
+            <div class="field-head">
+              <label class="label label-small" for="handX">Сдвиг X</label>
+              <output class="value value-small" id="handXValue" for="handX">0%</output>
+            </div>
+            <input type="range" id="handX" min="-40" max="40" step="1" value="0" title="Смещение руки влево/вправо, % от ширины картинки" aria-label="Сдвиг руки по горизонтали, в процентах от ширины картинки" aria-describedby="handSettingsLabel">
+          </div>
+
+          <div class="field field-compact">
+            <div class="field-head">
+              <label class="label label-small" for="handY">Сдвиг Y</label>
+              <output class="value value-small" id="handYValue" for="handY">0%</output>
+            </div>
+            <input type="range" id="handY" min="-40" max="80" step="1" value="0" title="Смещение руки вверх/вниз, % от ширины картинки" aria-label="Сдвиг руки по вертикали, в процентах от ширины картинки" aria-describedby="handSettingsLabel">
+          </div>
+
+          <div class="field field-compact">
+            <div class="field-head">
+              <label class="label label-small" for="handSize">Размер</label>
+              <output class="value value-small" id="handSizeValue" for="handSize">62%</output>
+            </div>
+            <input type="range" id="handSize" min="30" max="120" step="1" value="62" title="Размер руки, % от ширины картинки" aria-label="Размер руки в процентах от ширины картинки" aria-describedby="handSettingsLabel">
+          </div>
+
+          <div class="field field-compact">
+            <div class="field-head">
+              <label class="label label-small" for="handAnimMs">Время «Pat»</label>
+              <output class="value value-small" id="handAnimMsValue" for="handAnimMs">300 мс</output>
+            </div>
+            <input type="range" id="handAnimMs" min="50" max="5000" step="10" value="300" title="Общая длительность анимации руки «Pat», миллисекунды: от 50 до 5000. Для своей гифки её кадры масштабируются на это время" aria-label="Длительность анимации руки Pat, миллисекунды" aria-describedby="handSettingsLabel">
+          </div>
+
+          <div class="field field-compact">
+            <div class="field-head">
+              <label class="label label-small" for="handFollow">Следование</label>
+              <output class="value value-small" id="handFollowValue" for="handFollow">100%</output>
+            </div>
+            <input type="range" id="handFollow" min="0" max="100" step="1" value="100" title="Насколько рука следует за точкой на картинке при wobble, %: 0 — стоит на месте, 100 — полностью следует за сжатием и наклоном (только позиция, без поворотов)" aria-label="Следование руки за точкой на картинке при wobble, %" aria-describedby="handSettingsLabel">
+          </div>
+        </div>
+
+        <div class="cat-image-row hand-gif-row">
+          <div class="thumb hand-gif-thumb" aria-hidden="true"><span>GIF</span></div>
+          <div class="cat-image-text">
+            <span class="label label-small">Своя гифка руки</span>
+            <span class="hint" id="customHandName">Стандартная рука</span>
+          </div>
+          <div class="cat-image-actions">
+            <label class="mini-btn" for="handFile" id="handFileLabel" title="GIF (или PNG, WebP, APNG), до 15 МБ, до 60 кадров">Выбрать</label>
+            <input type="file" id="handFile" class="visually-hidden-input" accept="image/gif,image/png,image/webp,image/apng" tabindex="-1">
+            <button type="button" class="mini-btn mini-btn-ghost" id="resetHandGif" hidden>Стандарт</button>
+          </div>
+        </div>
+
+        <p class="wobble-hint">«Время Pat» — длительность поглаживания; кадры гифки идут пропорционально задержкам. «Следование» — насколько рука следует за точкой при wobble (только позиция, без поворотов).</p>
+      </div>
+
+      <div class="tab-panel" id="panelWobble" role="tabpanel" aria-labelledby="tabWobble" hidden>
+        <div class="subsection-head">
+          <span class="sub-label" id="wobbleSettingsLabel">Wobble-анимация картинки</span>
+          <button type="button" class="link-btn" id="resetWobble" disabled>Сбросить</button>
+        </div>
+
+        <div class="wobble-grid">
+          <div class="field field-compact">
+            <div class="field-head">
+              <label class="label label-small" for="wobbleSquash">Сила сжатия</label>
+              <output class="value value-small" id="wobbleSquashValue" for="wobbleSquash">10%</output>
+            </div>
+            <input type="range" id="wobbleSquash" min="-50" max="80" step="1" value="10" title="Сила сжатия при нажатии, %: отрицательные значения вытягивают картинку в первой фазе" aria-label="Сила сжатия картинки, % (от −50 до 80)" aria-describedby="wobbleSettingsLabel">
+          </div>
+
+          <div class="field field-compact">
+            <div class="field-head">
+              <label class="label label-small" for="wobbleStretch">Сила отскока</label>
+              <output class="value value-small" id="wobbleStretchValue" for="wobbleStretch">5%</output>
+            </div>
+            <input type="range" id="wobbleStretch" min="-40" max="50" step="1" value="5" title="Сила отскока при разжатии, %: отрицательные значения меняют направление отскока" aria-label="Сила отскока картинки, % (от −40 до 50)" aria-describedby="wobbleSettingsLabel">
+          </div>
+
+          <div class="field field-compact">
+            <div class="field-head">
+              <label class="label label-small" for="wobbleTilt">Наклон в стороны</label>
+              <output class="value value-small" id="wobbleTiltValue" for="wobbleTilt">0°</output>
+            </div>
+            <input type="range" id="wobbleTilt" min="-20" max="20" step="1" value="0" title="Покачивание-наклон в стороны, градусы. Знак задаёт сторону первого наклона; 0 — без наклона" aria-label="Наклон картинки в стороны, градусы (от −20 до 20)" aria-describedby="wobbleSettingsLabel">
+          </div>
+
+          <div class="field field-compact">
+            <div class="field-head">
+              <label class="label label-small" for="wobbleRandom">Случайность</label>
+              <output class="value value-small" id="wobbleRandomValue" for="wobbleRandom">50%</output>
+            </div>
+            <input type="range" id="wobbleRandom" min="0" max="100" step="5" value="50" title="Случайное изменение сил, наклона и длительностей на каждый pat: 50% — до ±25%, 100% — до ±50%; 0% — точно по ползункам" aria-label="Случайность wobble на каждый pat, %" aria-describedby="wobbleSettingsLabel">
+          </div>
+
+          <div class="field field-compact">
+            <div class="field-head">
+              <label class="label label-small" for="wobbleCompressMs">Время сжатия</label>
+              <output class="value value-small" id="wobbleCompressMsValue" for="wobbleCompressMs">90 мс</output>
+            </div>
+            <input type="range" id="wobbleCompressMs" min="30" max="300" step="5" value="90" title="Длительность сжатия картинки, миллисекунды" aria-label="Время сжатия картинки, миллисекунды" aria-describedby="wobbleSettingsLabel">
+          </div>
+
+          <div class="field field-compact">
+            <div class="field-head">
+              <label class="label label-small" for="wobbleReleaseMs">Время разжатия</label>
+              <output class="value value-small" id="wobbleReleaseMsValue" for="wobbleReleaseMs">270 мс</output>
+            </div>
+            <input type="range" id="wobbleReleaseMs" min="100" max="1000" step="10" value="270" title="Длительность разжатия и затухающих колебаний, миллисекунды" aria-label="Время разжатия картинки, миллисекунды" aria-describedby="wobbleSettingsLabel">
+          </div>
+        </div>
+
+        <p class="wobble-hint">Картинка сжимается к нижнему краю и пружинит обратно. Отрицательные силы меняют направление движения, «Наклон в стороны» добавляет покачивание, «Случайность» меняет параметры на каждый pat. Полная длительность = время сжатия + время разжатия (без учёта случайности).</p>
+
+        <div class="wobble-preview-note">
+          <span class="wobble-total-label">Полная длительность</span>
+          <span class="value" id="wobbleTotalValue">360 мс</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span class="footer-dot" aria-hidden="true"></span>
+      <span>Клик — погладить, перетаскивание — переместить.</span>
+    </footer>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

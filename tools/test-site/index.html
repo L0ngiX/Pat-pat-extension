@@ -1,0 +1,20 @@
+﻿<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Pat test page</title>
+<style>
+body{margin:0;font-family:Georgia,serif;background:linear-gradient(135deg,#eef2f7,#f8efe4);color:#222;min-height:100vh}
+header{padding:28px 40px;background:#23324a;color:#fff}
+main{padding:30px 40px;max-width:860px}
+h1{margin:0 0 8px}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 6px 20px rgba(0,0,0,.08);margin:16px 0}
+a{color:#1e5fa8} button{font:inherit;padding:8px 14px}
+.dark{background:#12131a;color:#eee;padding:20px;border-radius:16px;margin-top:16px}
+</style></head>
+<body>
+<header><h1>Тестовая страница для Pat the Cat</h1><p>Светлый фон, тёмные блоки, кнопки и ссылки.</p></header>
+<main>
+  <div class="card"><h2>Обычный текст</h2><p>Здесь можно проверить, что оверлей не мешает выделять текст и нажимать элементы.</p><p><a href="#link" id="testLink">Проверочная ссылка</a> <button id="testButton" onclick="document.getElementById('out').textContent='Кнопка нажата'">Кнопка</button></p><p id="out">Кнопка не нажата</p></div>
+  <div class="card" style="background:#fbf5ea"><h2>Светлая карточка</h2><p>Проверка вырезанного кота на светлом фоне.</p></div>
+  <div class="dark"><h2>Тёмный блок</h2><p>Проверка кота и счётчика на тёмном фоне.</p></div>
+  <div style="height:900px"></div>
+</main>
+</body></html>

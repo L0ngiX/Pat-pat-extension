@@ -1,0 +1,6 @@
+﻿# Для пересборки ассетов (tools/build_cat.py, build_hand.py, split_audio.py, make_icons.py)
+rembg==2.0.67
+onnxruntime
+numpy
+Pillow
+opencv-python-headless
