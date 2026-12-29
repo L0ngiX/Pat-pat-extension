@@ -83,7 +83,7 @@ function startServer() {
   // Моки chrome.* и инструментированный AudioContext (настоящий, но с журналом вызовов).
   await page.evaluate(() => {
     const mock = {
-      store: { enabled: false, volume: 0.7, pitchRange: 2, size: 320, handX: 0, handY: 0, handScale: 62, clicks: 0, posX: 0.72, posY: 0.55, customCat: null, customCatAspect: 889 / 1364, customSound: null, customSoundName: '' },
+      store: { enabled: true, volume: 0.1, pitchRange: 2, size: 300, handX: -10, handY: 20, handScale: 62, handAnimMs: 180, handFollow: 50, clicks: 0, posX: 0.9776478679504814, posY: 0.81745099308954, wobbleSquash: 30, wobbleStretch: 5, wobbleCompressMs: 90, wobbleReleaseMs: 270, wobbleTilt: 5, wobbleRandom: 50, hitboxPercent: 55, customCat: null, customCatAspect: 889 / 1364, customSound: null, customSoundName: '' },
       listeners: [],
       sent: [],
       patch(p) {
@@ -185,19 +185,18 @@ function startServer() {
 
   const clickCatAt = async (x, y) => { await page.mouse.click(x, y); };
 
-  // 1. До включения ничего не создаётся.
+  // 1. Кот включён по умолчанию, но до клика ничего не создаётся.
   let audio = await page.evaluate(() => ({ ...window.__audio, contexts: window.__audio.contexts, starts: window.__audio.starts.length, decodes: window.__audio.decodes.length }));
-  check(audio.contexts === 0 && audio.starts === 0 && audio.decodes === 0, 'До включения кота AudioContext не создаётся', audio);
-  check((await catState()).mounted === false, 'До включения кота нет на странице', await catState());
+  check(audio.contexts === 0 && audio.starts === 0 && audio.decodes === 0, 'До клика AudioContext не создаётся', audio);
+  check((await catState()).mounted === true, 'Кот включён по умолчанию и есть на странице', await catState());
 
-  // 2. Включаем кота: контекст всё ещё не создан, рука скрыта.
-  await page.evaluate(() => window.__mock.patch({ enabled: true }));
+  // 2. Кот на странице: контекст всё ещё не создан, рука скрыта.
   await sleep(600);
   let st = await catState();
   audio = await page.evaluate(() => ({ contexts: window.__audio.contexts, starts: window.__audio.starts.length, decodes: window.__audio.decodes.length }));
-  check(st.mounted === true && st.handHidden === true && audio.contexts === 0 && audio.starts === 0, 'После включения кота (до клика) звук не запускается и AudioContext не создаётся', { st, audio });
+  check(st.mounted === true && st.handHidden === true && audio.contexts === 0 && audio.starts === 0, 'При включённом по умолчанию коте (до клика) звук не запускается и AudioContext не создаётся', { st, audio });
 
-  // 3. Первый клик: декодированы 6 WAV, запущен ровно один источник с громкостью 0.7.
+  // 3. Первый клик: декодированы 6 WAV, запущен ровно один источник с громкостью 10%.
   await clickCatAt(st.x, st.y);
   // Ждём, пока клип декодируется и запустится (на медленной машине это может занять больше миллисекунды),
   // затем даём звуку (~150 мс) и анимации руки (300 мс) завершиться.
@@ -210,7 +209,7 @@ function startServer() {
   let data = await page.evaluate(() => ({ audio: { contexts: window.__audio.contexts, starts: window.__audio.starts, decodes: window.__audio.decodes, errors: window.__audio.errors, active: window.__audio.active, lastGainSet: window.__audio.lastGainSet }, sent: window.__mock.sent.length, clicks: window.__mock.store.clicks, handHidden: document.querySelector('#pat-the-cat-root').shadowRoot.querySelector('.pat-hand').hidden }));
   check(data.audio.contexts === 1, 'Первый клик создал один AudioContext', data.audio.contexts);
   check(data.audio.decodes.length === 6 && data.audio.decodes.every((d) => d.channels === 2 && d.sampleRate === 48000 && d.duration > 0.11 && d.duration < 0.16), 'Все 6 WAV корректно декодированы (2 канала, 48 кГц, 0.12–0.15 с)', data.audio.decodes);
-  check(data.audio.starts.length === 1 && data.audio.starts[0].channels === 2 && approx(data.audio.starts[0].plannedGain, 0.7, 1e-6) && data.audio.starts[0].state === 'running', 'Первый клик запустил ровно один звук с громкостью 70%', data.audio.starts);
+  check(data.audio.starts.length === 1 && data.audio.starts[0].channels === 2 && approx(data.audio.starts[0].plannedGain, 0.1, 1e-6) && data.audio.starts[0].state === 'running', 'Первый клик запустил ровно один звук с громкостью 10%', data.audio.starts);
   check(data.audio.starts[0].detune !== null && Math.abs(data.audio.starts[0].detune) <= 200 + 1e-6, 'Первый клик применяет случайный разброс тона ±2 полутона (detune в пределах ±200 центов)', { detune: data.audio.starts[0].detune });
   check(data.sent === 1 && data.clicks === 1 && data.handHidden === true && data.audio.active === 0, 'После первого клика: счётчик +1, рука скрыта, звук закончился', { sent: data.sent, clicks: data.clicks, active: data.audio.active });
 
@@ -254,7 +253,7 @@ function startServer() {
   check(data.starts.length === 1 && approx(data.starts[0].plannedGain, 0, 1e-6) && data.clicks === 1 + clickCount + 2, 'При громкости 0% звук запускается беззвучно, счётчик и анимация работают', { starts: data.starts, clicks: data.clicks });
 
   // 5а. Настройка разброса тона: 0 — без отклонения, 6 — в пределах ±600 центов.
-  await page.evaluate(() => { window.__mock.patch({ volume: 0.7, pitchRange: 0 }); window.__audio.starts.length = 0; });
+  await page.evaluate(() => { window.__mock.patch({ volume: 0.1, pitchRange: 0 }); window.__audio.starts.length = 0; });
   await sleep(200);
   await clickCatAt(st.x, st.y);
   await sleep(300);

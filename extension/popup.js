@@ -3,18 +3,18 @@
 const DEFAULT_CAT_ASPECT = 889 / 1364; // высота / ширина исходного кота
 
 const DEFAULTS = Object.freeze({
-  enabled: false,
-  volume: 0.7,
+  enabled: true,
+  volume: 0.1,
   pitchRange: 2,
-  size: 320,
+  size: 300,
   clicks: 0,
-  posX: 0.72,
-  posY: 0.55,
-  handX: 0,
-  handY: 0,
+  posX: 0.9776478679504814,
+  posY: 0.81745099308954,
+  handX: -10,
+  handY: 20,
   handScale: 62,
-  handAnimMs: 300,
-  handFollow: 100,
+  handAnimMs: 180,
+  handFollow: 50,
   customHandFrames: null,
   customHandDurations: [],
   customHandName: '',
@@ -22,13 +22,13 @@ const DEFAULTS = Object.freeze({
   customCatAspect: DEFAULT_CAT_ASPECT,
   customSound: null,
   customSoundName: '',
-  wobbleSquash: 10,
+  wobbleSquash: 30,
   wobbleStretch: 5,
   wobbleCompressMs: 90,
   wobbleReleaseMs: 270,
-  wobbleTilt: 0,
+  wobbleTilt: 5,
   wobbleRandom: 50,
-  hitboxPercent: 100
+  hitboxPercent: 55
 });
 
 const SIZE_MIN = 120;
@@ -226,8 +226,8 @@ const toNumber = (value, fallback) =>
 const normVolume = (value) => clamp(toNumber(value, DEFAULTS.volume), 0, 1);
 const normSize = (value) => Math.round(clamp(toNumber(value, DEFAULTS.size), SIZE_MIN, SIZE_MAX));
 const normClicks = (value) => Math.max(0, Math.floor(toNumber(value, DEFAULTS.clicks)));
-const normHandX = (value) => Math.round(clamp(toNumber(value, 0), HAND_X_MIN, HAND_X_MAX));
-const normHandY = (value) => Math.round(clamp(toNumber(value, 0), HAND_Y_MIN, HAND_Y_MAX));
+const normHandX = (value) => Math.round(clamp(toNumber(value, DEFAULTS.handX), HAND_X_MIN, HAND_X_MAX));
+const normHandY = (value) => Math.round(clamp(toNumber(value, DEFAULTS.handY), HAND_Y_MIN, HAND_Y_MAX));
 const normHandScale = (value) => Math.round(clamp(toNumber(value, DEFAULTS.handScale), HAND_SCALE_MIN, HAND_SCALE_MAX));
 const normHandAnim = (value) => Math.round(clamp(toNumber(value, DEFAULTS.handAnimMs), HAND_ANIM_MIN, HAND_ANIM_MAX) / 10) * 10;
 const normHandFollow = (value) => Math.round(clamp(toNumber(value, DEFAULTS.handFollow), HAND_FOLLOW_MIN, HAND_FOLLOW_MAX));
@@ -495,8 +495,8 @@ function renderHandAxis(axis) {
 
 function updateHandResetState() {
   resetHandButton.disabled =
-    state.handX === 0 &&
-    state.handY === 0 &&
+    state.handX === DEFAULTS.handX &&
+    state.handY === DEFAULTS.handY &&
     state.handScale === DEFAULTS.handScale &&
     state.handAnimMs === DEFAULTS.handAnimMs &&
     state.handFollow === DEFAULTS.handFollow;
@@ -1298,15 +1298,15 @@ async function onResetHand() {
     anim: state.handAnimMs,
     follow: state.handFollow
   };
-  state.handX = 0;
-  state.handY = 0;
+  state.handX = DEFAULTS.handX;
+  state.handY = DEFAULTS.handY;
   state.handScale = DEFAULTS.handScale;
   state.handAnimMs = DEFAULTS.handAnimMs;
   state.handFollow = DEFAULTS.handFollow;
   renderHand();
   const saved = await persist({
-    handX: 0,
-    handY: 0,
+    handX: DEFAULTS.handX,
+    handY: DEFAULTS.handY,
     handScale: DEFAULTS.handScale,
     handAnimMs: DEFAULTS.handAnimMs,
     handFollow: DEFAULTS.handFollow
@@ -1419,7 +1419,9 @@ function onStorageChanged(changes, areaName) {
   let customHandChanged = false;
 
   if (Object.prototype.hasOwnProperty.call(changes, 'enabled')) {
-    state.enabled = changes.enabled.newValue === true;
+    state.enabled = changes.enabled.newValue === undefined
+      ? DEFAULTS.enabled
+      : changes.enabled.newValue === true;
     renderToggle();
   }
   if (Object.prototype.hasOwnProperty.call(changes, 'clicks')) {
@@ -1580,7 +1582,7 @@ async function init() {
 
   try {
     const stored = await chrome.storage.local.get(Object.keys(DEFAULTS));
-    state.enabled = stored.enabled === true;
+    state.enabled = stored.enabled === undefined ? DEFAULTS.enabled : stored.enabled === true;
     state.volume = normVolume(stored.volume);
     state.pitchRange = normPitch(stored.pitchRange);
     state.size = normSize(stored.size);

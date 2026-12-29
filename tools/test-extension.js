@@ -39,6 +39,26 @@ const UPLOAD_HAND_GIF = path.join(__dirname, '..', 'source', 'HPv4TRTawAE3uv-.gi
 const UPLOAD_BAD_AUDIO = path.join(os.tmpdir(), 'pat-not-audio.mp3');
 fs.writeFileSync(UPLOAD_BAD_AUDIO, 'это не аудиофайл, а обычный текст', 'utf8');
 const DEFAULT_ASPECT = 889 / 1364;
+// Текущие настройки пользователя, перенесённые в значения по умолчанию.
+const DEFAULT_OPTS = Object.freeze({
+  enabled: true,
+  volume: 0.1,
+  size: 300,
+  posX: 0.9776478679504814,
+  posY: 0.81745099308954,
+  handX: -10,
+  handY: 20,
+  handScale: 62,
+  handAnimMs: 180,
+  handFollow: 50,
+  wobbleSquash: 30,
+  wobbleStretch: 5,
+  wobbleCompressMs: 90,
+  wobbleReleaseMs: 270,
+  wobbleTilt: 5,
+  wobbleRandom: 50,
+  hitboxPercent: 55
+});
 const TINY_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lK3Q6wAAAABJRU5ErkJggg==';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -345,13 +365,13 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   // ======================= Фаза 1: запуск, попап, слайдеры =================
   const defaults = await waitForDefaults(sw);
   check(
-    defaults.enabled === false && defaults.clicks === 0 && defaults.size === 320 && approx(defaults.volume, 0.7, 1e-9) &&
-    approx(defaults.posX, 0.72, 1e-9) && approx(defaults.posY, 0.55, 1e-9) && defaults.handX === 0 && defaults.handY === 0 && defaults.handScale === 62 && defaults.handAnimMs === 300 && defaults.handFollow === 100 &&
+    defaults.enabled === DEFAULT_OPTS.enabled && defaults.clicks === 0 && defaults.size === DEFAULT_OPTS.size && approx(defaults.volume, DEFAULT_OPTS.volume, 1e-9) &&
+    approx(defaults.posX, DEFAULT_OPTS.posX, 1e-9) && approx(defaults.posY, DEFAULT_OPTS.posY, 1e-9) && defaults.handX === DEFAULT_OPTS.handX && defaults.handY === DEFAULT_OPTS.handY && defaults.handScale === DEFAULT_OPTS.handScale && defaults.handAnimMs === DEFAULT_OPTS.handAnimMs && defaults.handFollow === DEFAULT_OPTS.handFollow &&
     defaults.customHandFrames === null && Array.isArray(defaults.customHandDurations) && defaults.customHandDurations.length === 0 && defaults.customHandName === '' &&
     defaults.pitchRange === 2 && defaults.customCat === null && approx(defaults.customCatAspect, DEFAULT_ASPECT, 1e-9) &&
     defaults.customSound === null && defaults.customSoundName === '' &&
-    defaults.wobbleSquash === 10 && defaults.wobbleStretch === 5 && defaults.wobbleCompressMs === 90 && defaults.wobbleReleaseMs === 270 &&
-    defaults.wobbleTilt === 0 && defaults.wobbleRandom === 50 && defaults.hitboxPercent === 100,
+    defaults.wobbleSquash === DEFAULT_OPTS.wobbleSquash && defaults.wobbleStretch === DEFAULT_OPTS.wobbleStretch && defaults.wobbleCompressMs === DEFAULT_OPTS.wobbleCompressMs && defaults.wobbleReleaseMs === DEFAULT_OPTS.wobbleReleaseMs &&
+    defaults.wobbleTilt === DEFAULT_OPTS.wobbleTilt && defaults.wobbleRandom === DEFAULT_OPTS.wobbleRandom && defaults.hitboxPercent === DEFAULT_OPTS.hitboxPercent,
     'Начальные настройки по умолчанию (рука, картинка, звук, тон, wobble, хитбокс)',
     defaults
   );
@@ -369,50 +389,57 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   await page1.goto(base + '/', { waitUntil: 'load' });
   await sleep(700);
   let st = await pageState(page1);
-  check(st.mounted === false, 'До включения кота нет на странице', st);
+  check(st.mounted === true && st.shadow === true && approx(st.wrap.w, DEFAULT_OPTS.size, 0.6) && st.hand.hidden === true && st.img.srcName === 'cat.png', 'Кот включён по умолчанию и появляется на странице с размером 300 px', { mounted: st.mounted, wrap: st.wrap, handHidden: st.hand && st.hand.hidden, img: st.img && st.img.srcName });
 
   await page1.bringToFront();
   let popup = await openPopup(browser, sw, extensionId);
   let pui = await popupUi(popup);
   check(
-    pui.status === 'Выключен' && pui.checked === 'false' && pui.on === false && pui.clicks === '0' &&
-    pui.volume === '70' && pui.volumeLabel === '70%' && pui.pitch === '2' && pui.pitchLabel === '±2 пт' &&
-    pui.size === '320' && pui.sizeLabel === '320 px' && pui.hitboxPercent === '100' && pui.hitboxPercentLabel === '100%' &&
-    pui.handX === '0' && pui.handXLabel === '0%' && pui.handY === '0' && pui.handYLabel === '0%' &&
-    pui.handSize === '62' && pui.handSizeLabel === '62%' && pui.handAnimMs === '300' && pui.handAnimMsLabel === '300 мс' &&
-    pui.handFollow === '100' && pui.handFollowLabel === '100%' && pui.customHandName === 'Стандартная рука' && pui.resetHandGifHidden === true &&
+    pui.status === 'Включён' && pui.checked === 'true' && pui.on === true && pui.clicks === '0' &&
+    pui.volume === '10' && pui.volumeLabel === '10%' && pui.pitch === '2' && pui.pitchLabel === '±2 пт' &&
+    pui.size === '300' && pui.sizeLabel === '300 px' && pui.hitboxPercent === '55' && pui.hitboxPercentLabel === '55%' &&
+    pui.handX === '-10' && pui.handXLabel === '-10%' && pui.handY === '20' && pui.handYLabel === '+20%' &&
+    pui.handSize === '62' && pui.handSizeLabel === '62%' && pui.handAnimMs === '180' && pui.handAnimMsLabel === '180 мс' &&
+    pui.handFollow === '50' && pui.handFollowLabel === '50%' && pui.customHandName === 'Стандартная рука' && pui.resetHandGifHidden === true &&
     pui.resetHandDisabled === true && pui.imageName === 'Исходный кот' && pui.resetImageHidden === true &&
     pui.thumbIsData === false && pui.soundName === 'Звуки Pat (6)' && pui.resetSoundHidden === true &&
     pui.activeTab === 'cat' && pui.catPanelHidden === false && pui.handPanelHidden === true && pui.wobblePanelHidden === true &&
-    pui.wobbleSquash === '10' && pui.wobbleSquashLabel === '10%' && pui.wobbleStretch === '5' && pui.wobbleStretchLabel === '5%' &&
+    pui.wobbleSquash === '30' && pui.wobbleSquashLabel === '30%' && pui.wobbleStretch === '5' && pui.wobbleStretchLabel === '5%' &&
     pui.wobbleCompress === '90' && pui.wobbleCompressLabel === '90 мс' && pui.wobbleRelease === '270' && pui.wobbleReleaseLabel === '270 мс' &&
-    pui.wobbleTilt === '0' && pui.wobbleTiltLabel === '0°' && pui.wobbleRandom === '50' && pui.wobbleRandomLabel === '50%' &&
+    pui.wobbleTilt === '5' && pui.wobbleTiltLabel === '5°' && pui.wobbleRandom === '50' && pui.wobbleRandomLabel === '50%' &&
     pui.wobbleTotal === '360 мс' && pui.resetWobbleDisabled === true && pui.noticeHidden === true,
     'Попап: исходное состояние, вкладки, настройки руки, тона, картинки, звука, wobble и хитбокса',
     pui
   );
   check(pui.scrollHeight <= 600 && pui.scrollWidth <= 340, 'Попап помещается в допустимые размеры (высота ≤ 600 px)', { h: pui.scrollHeight, w: pui.scrollWidth });
+  await popup.screenshot(path.join(PREVIEW, 'popup-on.png'));
+
+  await popup.evaluate(`document.getElementById('toggle').click()`);
+  await sleep(700);
+  storage = await sw.evaluate(() => chrome.storage.local.get(null));
+  pui = await popupUi(popup);
+  st = await pageState(page1);
+  check(storage.enabled === false && pui.status === 'Выключен' && pui.checked === 'false' && pui.on === false && pui.noticeHidden === true && st.mounted === false, 'Попап: выключение кота убирает его со страницы', { enabled: storage.enabled, pui: { status: pui.status, checked: pui.checked, noticeHidden: pui.noticeHidden }, mounted: st.mounted });
   await popup.screenshot(path.join(PREVIEW, 'popup-off.png'));
 
   await popup.evaluate(`document.getElementById('toggle').click()`);
   await sleep(700);
-  let storage = await sw.evaluate(() => chrome.storage.local.get(null));
+  storage = await sw.evaluate(() => chrome.storage.local.get(null));
   pui = await popupUi(popup);
   check(storage.enabled === true && pui.status === 'Включён' && pui.checked === 'true' && pui.noticeHidden === true, 'Попап: включение кота на обычном сайте', { enabled: storage.enabled, pui: { status: pui.status, checked: pui.checked, noticeHidden: pui.noticeHidden } });
   st = await pageState(page1);
-  check(st.mounted === true && st.shadow === true && approx(st.wrap.w, 320, 0.6) && st.hand.hidden === true && st.hand.display === 'none' && st.img.srcName === 'cat.png' && approx(st.img.nw, 1364, 1) && approx(st.img.nh, 889, 1), 'Кот появился: размер 320, рука скрыта, cat.png загружен', st);
+  check(st.mounted === true && st.shadow === true && approx(st.wrap.w, DEFAULT_OPTS.size, 0.6) && st.hand.hidden === true && st.hand.display === 'none' && st.img.srcName === 'cat.png' && approx(st.img.nw, 1364, 1) && approx(st.img.nh, 889, 1), 'Кот появился: размер 300, рука скрыта, cat.png загружен', st);
   check(st.hasCounter === false, 'Счётчика поглаживаний на коте нет (только в попапе)', { hasCounter: st.hasCounter });
-  check(st.wrap.x >= 0 && st.wrap.y >= 0 && st.wrap.right <= st.vw + 1 && st.wrap.bottom <= st.vh + 1, 'Кот целиком в пределах окна', { wrap: st.wrap, vw: st.vw, vh: st.vh });
+  check(st.hitbox.x >= -0.5 && st.hitbox.y >= -0.5 && st.hitbox.x + st.hitbox.w <= st.vw + 1 && st.hitbox.y + st.hitbox.h <= st.vh + 1, 'Хитбокс кота целиком в пределах окна (картинка может выступать за край)', { hitbox: st.hitbox, wrap: st.wrap, vw: st.vw, vh: st.vh });
   check(approx(st.img.originX, st.wrap.w / 2, 1) && approx(st.img.originY, st.wrap.h, 1), 'Точка сжатия картинки — нижний край по центру (transform-origin: 50% 100%)', { originX: st.img.originX, originY: st.img.originY, expectedX: st.wrap.w / 2, expectedBottom: st.wrap.h });
-  check(approx(st.hitbox.w, 320, 1) && approx(st.hitbox.h, 320, 1) && approx(st.hitbox.cx, st.wrap.x + st.wrap.w / 2, 1) && approx(st.hitbox.cy, st.wrap.y + st.wrap.h / 2, 1) && st.wrapPointerEvents === 'none' && st.hitbox.pointerEvents === 'auto' && st.hitbox.cursor === 'grab', 'Хитбокс по умолчанию: квадрат 320×320 по центру картинки, клики принимает только он', { hitbox: st.hitbox, wrapCenter: { x: st.wrap.x + st.wrap.w / 2, y: st.wrap.y + st.wrap.h / 2 }, wrapPointerEvents: st.wrapPointerEvents });
+  check(approx(st.hitbox.w, 165, 1) && approx(st.hitbox.h, 165, 1) && approx(st.hitbox.cx, st.wrap.x + st.wrap.w / 2, 1) && approx(st.hitbox.cy, st.wrap.y + st.wrap.h / 2, 1) && st.wrapPointerEvents === 'none' && st.hitbox.pointerEvents === 'auto' && st.hitbox.cursor === 'grab', 'Хитбокс по умолчанию: квадрат 165×165 (55% от 300) по центру картинки, клики принимает только он', { hitbox: st.hitbox, wrapCenter: { x: st.wrap.x + st.wrap.w / 2, y: st.wrap.y + st.wrap.h / 2 }, wrapPointerEvents: st.wrapPointerEvents });
   check(st.hitbox.x >= -0.5 && st.hitbox.y >= -0.5 && st.hitbox.x + st.hitbox.w <= st.vw + 1 && st.hitbox.y + st.hitbox.h <= st.vh + 1, 'Границы перемещения кота совпадают с хитбоксом: хитбокс целиком в пределах окна', { hitbox: st.hitbox, vw: st.vw, vh: st.vh });
-  await popup.screenshot(path.join(PREVIEW, 'popup-on.png'));
 
   // Вкладка Wobble: сила сжатия/отскока и время фаз
   await popup.evaluate(`document.getElementById('tabWobble').click()`);
   await sleep(350);
   pui = await popupUi(popup);
-  check(pui.activeTab === 'wobble' && pui.catPanelHidden === true && pui.handPanelHidden === true && pui.wobblePanelHidden === false && pui.wobbleTotal === '360 мс' && pui.resetWobbleDisabled === true && pui.wobbleTilt === '0' && pui.wobbleTiltLabel === '0°' && pui.wobbleRandom === '50' && pui.wobbleRandomLabel === '50%', 'Вкладка Wobble открывается и показывает значения по умолчанию (включая наклон и случайность)', { activeTab: pui.activeTab, catHidden: pui.catPanelHidden, handHidden: pui.handPanelHidden, wobbleHidden: pui.wobblePanelHidden, total: pui.wobbleTotal, tilt: pui.wobbleTiltLabel, random: pui.wobbleRandomLabel });
+  check(pui.activeTab === 'wobble' && pui.catPanelHidden === true && pui.handPanelHidden === true && pui.wobblePanelHidden === false && pui.wobbleTotal === '360 мс' && pui.resetWobbleDisabled === true && pui.wobbleTilt === '5' && pui.wobbleTiltLabel === '5°' && pui.wobbleSquash === '30' && pui.wobbleSquashLabel === '30%' && pui.wobbleRandom === '50' && pui.wobbleRandomLabel === '50%', 'Вкладка Wobble открывается и показывает значения по умолчанию (включая наклон 5° и случайность)', { activeTab: pui.activeTab, catHidden: pui.catPanelHidden, handHidden: pui.handPanelHidden, wobbleHidden: pui.wobblePanelHidden, total: pui.wobbleTotal, tilt: pui.wobbleTiltLabel, random: pui.wobbleRandomLabel });
   check(pui.scrollHeight <= 600, 'Вкладка Wobble помещается в допустимую высоту попапа (≤ 600 px)', { h: pui.scrollHeight });
 
   await popup.evaluate(`(() => {
@@ -432,14 +459,14 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   await sleep(500);
   storage = await sw.evaluate(() => chrome.storage.local.get(null));
   pui = await popupUi(popup);
-  check(storage.wobbleSquash === 10 && storage.wobbleStretch === 5 && storage.wobbleCompressMs === 90 && storage.wobbleReleaseMs === 270 && storage.wobbleTilt === 0 && storage.wobbleRandom === 50 && pui.wobbleTotal === '360 мс' && pui.wobbleSquashLabel === '10%' && pui.wobbleTiltLabel === '0°' && pui.wobbleRandomLabel === '50%' && pui.wobbleSquash === '10' && pui.resetWobbleDisabled === true, 'Кнопка «Сбросить» возвращает wobble по умолчанию (10%, 5%, 90 мс, 270 мс, 0°, 50%)', { squash: storage.wobbleSquash, stretch: storage.wobbleStretch, compress: storage.wobbleCompressMs, release: storage.wobbleReleaseMs, tilt: storage.wobbleTilt, random: storage.wobbleRandom, total: pui.wobbleTotal, resetDisabled: pui.resetWobbleDisabled });
+  check(storage.wobbleSquash === 30 && storage.wobbleStretch === 5 && storage.wobbleCompressMs === 90 && storage.wobbleReleaseMs === 270 && storage.wobbleTilt === 5 && storage.wobbleRandom === 50 && pui.wobbleTotal === '360 мс' && pui.wobbleSquashLabel === '30%' && pui.wobbleTiltLabel === '5°' && pui.wobbleRandomLabel === '50%' && pui.wobbleSquash === '30' && pui.resetWobbleDisabled === true, 'Кнопка «Сбросить» возвращает wobble по умолчанию (30%, 5%, 90 мс, 270 мс, 5°, 50%)', { squash: storage.wobbleSquash, stretch: storage.wobbleStretch, compress: storage.wobbleCompressMs, release: storage.wobbleReleaseMs, tilt: storage.wobbleTilt, random: storage.wobbleRandom, total: pui.wobbleTotal, resetDisabled: pui.resetWobbleDisabled });
 
   // Вкладка «Рука»: положение, размер, время «Pat», следование и своя гифка
   await popup.evaluate(`document.getElementById('tabHand').click()`);
   await sleep(350);
   pui = await popupUi(popup);
   check(pui.activeTab === 'hand' && pui.catPanelHidden === true && pui.handPanelHidden === false && pui.wobblePanelHidden === true && pui.scrollHeight <= 600, 'Вкладка «Рука» открывается, показывает настройки руки и помещается в 600 px', { activeTab: pui.activeTab, catHidden: pui.catPanelHidden, handHidden: pui.handPanelHidden, wobbleHidden: pui.wobblePanelHidden, h: pui.scrollHeight });
-  check(pui.handXLabel === '0%' && pui.handYLabel === '0%' && pui.handSizeLabel === '62%' && pui.handAnimMs === '300' && pui.handAnimMsLabel === '300 мс' && pui.handFollow === '100' && pui.handFollowLabel === '100%' && pui.customHandName === 'Стандартная рука' && pui.resetHandGifHidden === true && pui.resetHandDisabled === true, 'Вкладка «Рука»: значения по умолчанию (0%, 0%, 62%, 300 мс, следование 100%, стандартная рука)', { x: pui.handXLabel, y: pui.handYLabel, s: pui.handSizeLabel, a: pui.handAnimMsLabel, f: pui.handFollowLabel, hand: pui.customHandName, resetDisabled: pui.resetHandDisabled });
+  check(pui.handXLabel === '-10%' && pui.handYLabel === '+20%' && pui.handSizeLabel === '62%' && pui.handAnimMs === '180' && pui.handAnimMsLabel === '180 мс' && pui.handFollow === '50' && pui.handFollowLabel === '50%' && pui.customHandName === 'Стандартная рука' && pui.resetHandGifHidden === true && pui.resetHandDisabled === true, 'Вкладка «Рука»: значения по умолчанию (−10%, +20%, 62%, 180 мс, следование 50%, стандартная рука)', { x: pui.handXLabel, y: pui.handYLabel, s: pui.handSizeLabel, a: pui.handAnimMsLabel, f: pui.handFollowLabel, hand: pui.customHandName, resetDisabled: pui.resetHandDisabled });
 
   await popup.evaluate(setRangeExpression('handAnimMs', '5000'));
   await sleep(420);
@@ -458,7 +485,7 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   pui = await popupUi(popup);
   st = await pageState(page1);
   check(storage.handAnimMs === 700 && pui.handAnimMs === '700' && pui.handAnimMsLabel === '700 мс' && pui.resetHandDisabled === false, 'Время анимации «Pat» 700 мс сохраняется и отображается в попапе', { handAnimMs: storage.handAnimMs, label: pui.handAnimMsLabel, resetDisabled: pui.resetHandDisabled });
-  check(st.hand.styleW === `${roundPx(320 * 0.62)}px` && st.hand.styleLeft === `${roundPx(320 * 0.28)}px`, 'Изменение времени «Pat» не сдвигает и не масштабирует руку', { w: st.hand.styleW, left: st.hand.styleLeft });
+  check(st.hand.styleW === `${roundPx(DEFAULT_OPTS.size * 0.62)}px` && st.hand.styleLeft === `${roundPx(DEFAULT_OPTS.size * (0.28 + DEFAULT_OPTS.handX / 100))}px`, 'Изменение времени «Pat» не сдвигает и не масштабирует руку', { w: st.hand.styleW, left: st.hand.styleLeft });
 
   await popup.evaluate(setRangeExpression('handFollow', '40'));
   await sleep(420);
@@ -495,7 +522,7 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   await sleep(500);
   storage = await sw.evaluate(() => chrome.storage.local.get(null));
   pui = await popupUi(popup);
-  check(storage.handX === 0 && storage.handY === 0 && storage.handScale === 62 && storage.handAnimMs === 300 && storage.handFollow === 100 && pui.handAnimMs === '300' && pui.handAnimMsLabel === '300 мс' && pui.handFollow === '100' && pui.handFollowLabel === '100%' && pui.resetHandDisabled === true, 'Сброс на вкладке «Рука» возвращает время «Pat» (300 мс) и следование (100%)', { handX: storage.handX, handY: storage.handY, handScale: storage.handScale, handAnimMs: storage.handAnimMs, handFollow: storage.handFollow, label: pui.handAnimMsLabel, follow: pui.handFollowLabel, resetDisabled: pui.resetHandDisabled });
+  check(storage.handX === -10 && storage.handY === 20 && storage.handScale === 62 && storage.handAnimMs === 180 && storage.handFollow === 50 && pui.handX === '-10' && pui.handXLabel === '-10%' && pui.handY === '20' && pui.handYLabel === '+20%' && pui.handAnimMs === '180' && pui.handAnimMsLabel === '180 мс' && pui.handFollow === '50' && pui.handFollowLabel === '50%' && pui.resetHandDisabled === true, 'Сброс на вкладке «Рука» возвращает время «Pat» (180 мс), следование (50%) и смещения (−10% / +20%)', { handX: storage.handX, handY: storage.handY, handScale: storage.handScale, handAnimMs: storage.handAnimMs, handFollow: storage.handFollow, label: pui.handAnimMsLabel, follow: pui.handFollowLabel, resetDisabled: pui.resetHandDisabled });
 
   await popup.evaluate(`document.getElementById('tabCat').click()`);
   await sleep(350);
@@ -514,8 +541,8 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   st = await pageState(page1);
   check(approx(storage.volume, 0.35, 1e-9) && storage.size === 400 && pui.volumeLabel === '35%' && pui.sizeLabel === '400 px', 'Слайдеры: громкость 35%, размер 400 px сохранены', { volume: storage.volume, size: storage.size, pui: { v: pui.volumeLabel, s: pui.sizeLabel } });
   check(approx(st.wrap.w, 400, 0.6) && approx(st.wrap.h, 400 * 889 / 1364, 0.8), 'Размер картинки на странице обновился на 400 px', st.wrap);
-  check(st.hand.styleW === `${roundPx(400 * 0.62)}px` && st.hand.styleH === `${roundPx(400 * 0.62)}px` && st.hand.styleLeft === `${roundPx(400 * 0.28)}px` && st.hand.styleTop === `${roundPx(400 * -0.31)}px`, 'Рука масштабируется вместе с картинкой (размер 400)', { w: st.hand.styleW, left: st.hand.styleLeft, top: st.hand.styleTop });
-  check(st.wrap.right <= st.vw + 1 && st.wrap.bottom <= st.vh + 1, 'После увеличения кот остался в окне', { wrap: st.wrap, vw: st.vw, vh: st.vh });
+  check(st.hand.styleW === `${roundPx(400 * 0.62)}px` && st.hand.styleH === `${roundPx(400 * 0.62)}px` && st.hand.styleLeft === `${roundPx(400 * (0.28 + DEFAULT_OPTS.handX / 100))}px` && st.hand.styleTop === `${roundPx(400 * (-0.31 + DEFAULT_OPTS.handY / 100))}px`, 'Рука масштабируется вместе с картинкой (размер 400, смещения по умолчанию)', { w: st.hand.styleW, left: st.hand.styleLeft, top: st.hand.styleTop });
+  check(st.hitbox.x >= -0.5 && st.hitbox.y >= -0.5 && st.hitbox.x + st.hitbox.w <= st.vw + 1 && st.hitbox.y + st.hitbox.h <= st.vh + 1, 'После увеличения хитбокс остался в окне', { hitbox: st.hitbox, wrap: st.wrap, vw: st.vw, vh: st.vh });
 
   // Границы нажатия (квадратный хитбокс по центру)
   await popup.evaluate(setRangeExpression('hitboxPercent', '80'));
@@ -574,8 +601,8 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   storage = await sw.evaluate(() => chrome.storage.local.get(null));
   pui = await popupUi(popup);
   st = await pageState(page1);
-  check(storage.handX === 0 && storage.handY === 0 && pui.handX === '0' && pui.handXLabel === '0%' && pui.handY === '0' && pui.handYLabel === '0%' && pui.resetHandDisabled === true, 'Кнопка «Сбросить» возвращает руку в исходное положение', { handX: storage.handX, handY: storage.handY, xLabel: pui.handXLabel, yLabel: pui.handYLabel, disabled: pui.resetHandDisabled });
-  check(st.hand.styleLeft === `${roundPx(260 * 0.28)}px` && st.hand.styleTop === `${roundPx(260 * -0.31)}px`, 'После сброса рука стоит по центру головы (размер 260)', { left: st.hand.styleLeft, top: st.hand.styleTop });
+  check(storage.handX === -10 && storage.handY === 20 && pui.handX === '-10' && pui.handXLabel === '-10%' && pui.handY === '20' && pui.handYLabel === '+20%' && pui.resetHandDisabled === true, 'Кнопка «Сбросить» возвращает руку в исходное положение (−10% / +20%)', { handX: storage.handX, handY: storage.handY, xLabel: pui.handXLabel, yLabel: pui.handYLabel, disabled: pui.resetHandDisabled });
+  check(st.hand.styleLeft === `${roundPx(260 * (0.28 + DEFAULT_OPTS.handX / 100))}px` && st.hand.styleTop === `${roundPx(260 * (-0.31 + DEFAULT_OPTS.handY / 100))}px`, 'После сброса рука стоит по умолчанию относительно головы (размер 260)', { left: st.hand.styleLeft, top: st.hand.styleTop });
 
   // Нижняя граница вертикального смещения (+80%) для портретных картинок
   await popup.evaluate(setRangeExpression('handY', '80'));
@@ -594,7 +621,7 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   pui = await popupUi(popup);
   st = await pageState(page1);
   check(storage.handScale === 100 && pui.handSize === '100' && pui.handSizeLabel === '100%' && pui.resetHandDisabled === false, 'Слайдер «Размер» руки сохраняет 100% и активирует сброс', { handScale: storage.handScale, label: pui.handSizeLabel, resetDisabled: pui.resetHandDisabled });
-  check(st.hand.styleW === `${roundPx(260 * 1.0)}px` && st.hand.styleH === `${roundPx(260 * 1.0)}px` && st.hand.styleLeft === `${roundPx(260 * 0.28)}px` && st.hand.styleTop === `${roundPx(260 * -0.31)}px`, 'Размер руки 100% применяется на странице, якорь руки не смещается', { actual: { w: st.hand.styleW, h: st.hand.styleH, left: st.hand.styleLeft, top: st.hand.styleTop } });
+  check(st.hand.styleW === `${roundPx(260 * 1.0)}px` && st.hand.styleH === `${roundPx(260 * 1.0)}px` && st.hand.styleLeft === `${roundPx(260 * (0.28 + DEFAULT_OPTS.handX / 100))}px` && st.hand.styleTop === `${roundPx(260 * (-0.31 + DEFAULT_OPTS.handY / 100))}px`, 'Размер руки 100% применяется на странице, якорь руки не смещается', { actual: { w: st.hand.styleW, h: st.hand.styleH, left: st.hand.styleLeft, top: st.hand.styleTop } });
 
   await popup.evaluate(setRangeExpression('handX', '10'));
   await popup.evaluate(setRangeExpression('handSize', '80'));
@@ -606,14 +633,14 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   await sw.evaluate(() => chrome.storage.local.set({ size: 400 }));
   await sleep(450);
   st = await pageState(page1);
-  check(approx(st.wrap.w, 400, 0.6) && st.hand.styleW === `${roundPx(400 * 0.8)}px` && st.hand.styleLeft === `${roundPx(400 * 0.38)}px` && st.hand.styleTop === `${roundPx(400 * -0.31)}px`, 'При изменении размера картинки рука сохраняет свой процент размера и смещение', { wrapW: st.wrap.w, hand: { w: st.hand.styleW, left: st.hand.styleLeft, top: st.hand.styleTop } });
+  check(approx(st.wrap.w, 400, 0.6) && st.hand.styleW === `${roundPx(400 * 0.8)}px` && st.hand.styleLeft === `${roundPx(400 * 0.38)}px` && st.hand.styleTop === `${roundPx(400 * (-0.31 + DEFAULT_OPTS.handY / 100))}px`, 'При изменении размера картинки рука сохраняет свой процент размера и смещение', { wrapW: st.wrap.w, hand: { w: st.hand.styleW, left: st.hand.styleLeft, top: st.hand.styleTop } });
 
   await popup.evaluate(`document.getElementById('resetHand').click()`);
   await sleep(450);
   storage = await sw.evaluate(() => chrome.storage.local.get(null));
   pui = await popupUi(popup);
   st = await pageState(page1);
-  check(storage.handX === 0 && storage.handY === 0 && storage.handScale === 62 && pui.handSize === '62' && pui.handSizeLabel === '62%' && pui.resetHandDisabled === true && st.hand.styleW === `${roundPx(400 * 0.62)}px`, 'Сброс возвращает и положение, и размер руки (62%)', { handX: storage.handX, handY: storage.handY, handScale: storage.handScale, sizeLabel: pui.handSizeLabel, w: st.hand.styleW });
+  check(storage.handX === -10 && storage.handY === 20 && storage.handScale === 62 && pui.handSize === '62' && pui.handSizeLabel === '62%' && pui.resetHandDisabled === true && st.hand.styleW === `${roundPx(400 * 0.62)}px`, 'Сброс возвращает и положение (−10% / +20%), и размер руки (62%)', { handX: storage.handX, handY: storage.handY, handScale: storage.handScale, sizeLabel: pui.handSizeLabel, w: st.hand.styleW });
 
   await sleep(250);
   await sleep(350);
@@ -978,7 +1005,7 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   check(storage.posX !== storageBeforeDrag.posX || storage.posY !== storageBeforeDrag.posY, 'Новая позиция отличается от исходной', { before: { x: storageBeforeDrag.posX, y: storageBeforeDrag.posY }, after: { x: storage.posX, y: storage.posY } });
   const handShiftX = handAbsAfter.x - handAbsBefore.x;
   const handShiftY = handAbsAfter.y - handAbsBefore.y;
-  check(approx(handShiftX, 110, 2) && approx(handShiftY, 40, 2) && st.hand.styleLeft === `${roundPx(400 * 0.28)}px`, 'Рука следует за котом при перетаскивании (смещается вместе с ним)', { handBefore: handAbsBefore, handAfter: handAbsAfter, shift: { x: handShiftX, y: handShiftY }, styleLeft: st.hand.styleLeft });
+  check(approx(handShiftX, 110, 2) && approx(handShiftY, 40, 2) && st.hand.styleLeft === `${roundPx(400 * (0.28 + DEFAULT_OPTS.handX / 100))}px`, 'Рука следует за котом при перетаскивании (смещается вместе с ним)', { handBefore: handAbsBefore, handAfter: handAbsAfter, shift: { x: handShiftX, y: handShiftY }, styleLeft: st.hand.styleLeft });
 
   // После перетаскивания клик по новому месту работает
   await clickCat(page1);
@@ -1000,14 +1027,14 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   await sleep(450);
   st = await pageState(page1);
   check(approx(st.wrap.w, 260, 0.6) && st.wrap.right <= st.vw + 1 && st.wrap.bottom <= st.vh + 1, 'Изменение размера из storage применяется на лету', { w: st.wrap.w, wrap: st.wrap });
-  check(st.hand.styleW === `${roundPx(260 * 0.62)}px` && st.hand.styleLeft === `${roundPx(260 * 0.28)}px` && st.hand.styleTop === `${roundPx(260 * -0.31)}px`, 'После изменения размера из storage рука пересчиталась', { w: st.hand.styleW, left: st.hand.styleLeft, top: st.hand.styleTop });
+  check(st.hand.styleW === `${roundPx(260 * 0.62)}px` && st.hand.styleLeft === `${roundPx(260 * (0.28 + DEFAULT_OPTS.handX / 100))}px` && st.hand.styleTop === `${roundPx(260 * (-0.31 + DEFAULT_OPTS.handY / 100))}px`, 'После изменения размера из storage рука пересчиталась', { w: st.hand.styleW, left: st.hand.styleLeft, top: st.hand.styleTop });
 
   // ======================= Фаза 3: попап, сброс, своя картинка ==============
   await page1.bringToFront();
   popup = await openPopup(browser, sw, extensionId);
   pui = await popupUi(popup);
   storage = await sw.evaluate(() => chrome.storage.local.get(null));
-  check(pui.status === 'Включён' && pui.clicks === String(storage.clicks) && pui.volume === '80' && pui.volumeLabel === '80%' && pui.size === '260' && pui.sizeLabel === '260 px' && pui.handX === '0' && pui.handY === '0' && pui.noticeHidden === true, 'Попап показывает актуальные настройки и общий счётчик', { pui: { status: pui.status, clicks: pui.clicks, v: pui.volumeLabel, s: pui.sizeLabel, x: pui.handXLabel, y: pui.handYLabel }, clicks: storage.clicks });
+  check(pui.status === 'Включён' && pui.clicks === String(storage.clicks) && pui.volume === '80' && pui.volumeLabel === '80%' && pui.size === '260' && pui.sizeLabel === '260 px' && pui.handX === '-10' && pui.handY === '20' && pui.noticeHidden === true, 'Попап показывает актуальные настройки и общий счётчик', { pui: { status: pui.status, clicks: pui.clicks, v: pui.volumeLabel, s: pui.sizeLabel, x: pui.handXLabel, y: pui.handYLabel }, clicks: storage.clicks });
 
   await popup.evaluate(`document.getElementById('resetPosition').click()`);
   await sleep(450);
@@ -1015,10 +1042,10 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   st = await pageState(page1);
   const resetDx = (st.wrap.w - st.hitbox.w) / 2;
   const resetDy = (st.wrap.h - st.hitbox.h) / 2;
-  const expResetX = -resetDx + 0.72 * Math.max(0, st.vw - st.hitbox.w);
-  const expResetY = -resetDy + 0.55 * Math.max(0, st.vh - st.hitbox.h);
+  const expResetX = -resetDx + DEFAULT_OPTS.posX * Math.max(0, st.vw - st.hitbox.w);
+  const expResetY = -resetDy + DEFAULT_OPTS.posY * Math.max(0, st.vh - st.hitbox.h);
   const resetBtn = JSON.parse(await popup.evaluate(`JSON.stringify({ text: document.getElementById('resetPosition').textContent, disabled: document.getElementById('resetPosition').disabled })`));
-  check(approx(storage.posX, 0.72, 1e-9) && approx(storage.posY, 0.55, 1e-9) && Math.abs(st.wrap.x - expResetX) <= 1.5 && Math.abs(st.wrap.y - expResetY) <= 1.5, 'Кнопка «Вернуть кота на место» сбрасывает позицию', { saved: { x: storage.posX, y: storage.posY }, wrap: st.wrap, expResetX, expResetY });
+  check(approx(storage.posX, DEFAULT_OPTS.posX, 1e-9) && approx(storage.posY, DEFAULT_OPTS.posY, 1e-9) && Math.abs(st.wrap.x - expResetX) <= 1.5 && Math.abs(st.wrap.y - expResetY) <= 1.5, 'Кнопка «Вернуть кота на место» сбрасывает позицию к значениям по умолчанию', { saved: { x: storage.posX, y: storage.posY }, wrap: st.wrap, expResetX, expResetY });
   check(resetBtn.disabled === true && resetBtn.text === 'Кот возвращён на место', 'Кнопка сброса показывает подтверждение', resetBtn);
 
   await popup.evaluate(setRangeExpression('volume', '0'));
@@ -1054,13 +1081,13 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   check(approx(st.img.originX, st.wrap.w / 2, 1) && approx(st.img.originY, st.wrap.h, 1), 'Своя картинка тоже сжимается к своему низу', { originX: st.img.originX, originY: st.img.originY, expectedBottom: st.wrap.h });
   check(approx(st.hitbox.w, 300, 1) && approx(st.hitbox.h, 300, 1) && approx(st.hitbox.cx, st.wrap.x + st.wrap.w / 2, 1) && approx(st.hitbox.cy, st.wrap.y + st.wrap.h / 2, 1), 'Хитбокс своей квадратной картинки: квадрат 300×300 по центру', { hitbox: st.hitbox, wrap: st.wrap });
   check(pui.imageName === 'Своя картинка' && pui.resetImageHidden === false && pui.thumbIsData === true && pui.noticeHidden === true, 'Попап показывает миниатюру своей картинки и кнопку возврата', { name: pui.imageName, resetHidden: pui.resetImageHidden, thumbIsData: pui.thumbIsData, noticeHidden: pui.noticeHidden });
-  check(st.hand.styleW === `${roundPx(300 * 0.62)}px` && st.hand.styleLeft === `${roundPx(300 * 0.28)}px` && st.hand.styleTop === `${roundPx(300 * -0.31)}px`, 'Рука пересчитана относительно новой квадратной картинки', { w: st.hand.styleW, left: st.hand.styleLeft, top: st.hand.styleTop });
+  check(st.hand.styleW === `${roundPx(300 * 0.62)}px` && st.hand.styleLeft === `${roundPx(300 * (0.28 + DEFAULT_OPTS.handX / 100))}px` && st.hand.styleTop === `${roundPx(300 * (-0.31 + DEFAULT_OPTS.handY / 100))}px`, 'Рука пересчитана относительно новой квадратной картинки', { w: st.hand.styleW, left: st.hand.styleLeft, top: st.hand.styleTop });
 
   // Меняем размер своей картинки: квадрат остаётся квадратом, рука следует
   await popup.evaluate(setRangeExpression('size', '200'));
   await sleep(500);
   st = await pageState(page1);
-  check(approx(st.wrap.w, 200, 0.6) && approx(st.wrap.h, 200, 0.6) && st.hand.styleW === `${roundPx(200 * 0.62)}px` && st.hand.styleLeft === `${roundPx(200 * 0.28)}px` && st.hand.styleTop === `${roundPx(200 * -0.31)}px`, 'Размер 200 px для своей картинки: 200×200, рука масштабировалась', { wrap: st.wrap, w: st.hand.styleW, left: st.hand.styleLeft, top: st.hand.styleTop });
+  check(approx(st.wrap.w, 200, 0.6) && approx(st.wrap.h, 200, 0.6) && st.hand.styleW === `${roundPx(200 * 0.62)}px` && st.hand.styleLeft === `${roundPx(200 * (0.28 + DEFAULT_OPTS.handX / 100))}px` && st.hand.styleTop === `${roundPx(200 * (-0.31 + DEFAULT_OPTS.handY / 100))}px`, 'Размер 200 px для своей картинки: 200×200, рука масштабировалась', { wrap: st.wrap, w: st.hand.styleW, left: st.hand.styleLeft, top: st.hand.styleTop });
   await popup.evaluate(setRangeExpression('size', '300'));
   await sleep(450);
 
@@ -1073,7 +1100,7 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   await popup.evaluate(`document.getElementById('resetHand').click()`);
   await sleep(450);
   storage = await sw.evaluate(() => chrome.storage.local.get(null));
-  check(storage.handX === 0 && storage.handY === 0, 'Сброс руки работает и после своей картинки', { handX: storage.handX, handY: storage.handY });
+  check(storage.handX === -10 && storage.handY === 20, 'Сброс руки работает и после своей картинки (возвращает −10% / +20%)', { handX: storage.handX, handY: storage.handY });
 
   // Клик по своей картинке: рука + сжатие + счётчик
   await popup.evaluate('window.close()');
@@ -1115,7 +1142,7 @@ async function waitForStorage(sw, predicate, timeoutMs = 6000) {
   await sleep(500);
   st = await pageState(page1);
   check(st.img.srcIsData === true && approx(st.wrap.w, 150, 0.6) && approx(st.wrap.h, 300, 0.6), 'Для портретной картинки (aspect 2) длинная сторона = размер: 150×300 при размере 300', { wrap: st.wrap });
-  check(st.hand.styleW === `${roundPx(150 * 0.62)}px` && st.hand.styleLeft === `${roundPx(150 * 0.28)}px` && st.hand.styleTop === `${roundPx(150 * -0.31)}px`, 'Рука привязана к ширине портретной картинки и пересчитана', { w: st.hand.styleW, left: st.hand.styleLeft, top: st.hand.styleTop });
+  check(st.hand.styleW === `${roundPx(150 * 0.62)}px` && st.hand.styleLeft === `${roundPx(150 * (0.28 + DEFAULT_OPTS.handX / 100))}px` && st.hand.styleTop === `${roundPx(150 * (-0.31 + DEFAULT_OPTS.handY / 100))}px`, 'Рука привязана к ширине портретной картинки и пересчитана', { w: st.hand.styleW, left: st.hand.styleLeft, top: st.hand.styleTop });
   check(st.wrap.x >= 0 && st.wrap.right <= st.vw + 1 && st.wrap.bottom <= st.vh + 1, 'Портретная картинка в пределах окна', { wrap: st.wrap, vw: st.vw, vh: st.vh });
   check(approx(st.hitbox.w, 300, 1) && approx(st.hitbox.h, 300, 1) && approx(st.hitbox.cx, st.wrap.x + st.wrap.w / 2, 1) && approx(st.hitbox.cy, st.wrap.y + st.wrap.h / 2, 1), 'Хитбокс портретной картинки — квадрат 300×300 по большей стороне, по центру', { hitbox: st.hitbox, wrap: st.wrap });
   await popup.evaluate(`document.getElementById('resetCatImage').click()`);

@@ -50,9 +50,9 @@
           <div class="field field-compact">
             <div class="field-head">
               <label class="label" for="volume">Громкость</label>
-              <output class="value" id="volumeValue" for="volume">70%</output>
+              <output class="value" id="volumeValue" for="volume">10%</output>
             </div>
-            <input type="range" id="volume" min="0" max="100" step="1" value="70" aria-label="Громкость звука Pat">
+            <input type="range" id="volume" min="0" max="100" step="1" value="10" aria-label="Громкость звука Pat">
           </div>
 
           <div class="field field-compact">
@@ -67,17 +67,17 @@
         <div class="field">
           <div class="field-head">
             <label class="label" for="size">Размер кота</label>
-            <output class="value" id="sizeValue" for="size">320 px</output>
+            <output class="value" id="sizeValue" for="size">300 px</output>
           </div>
-          <input type="range" id="size" min="120" max="520" step="10" value="320" aria-label="Размер кота">
+          <input type="range" id="size" min="120" max="520" step="10" value="300" aria-label="Размер кота">
         </div>
 
         <div class="field">
           <div class="field-head">
             <label class="label" for="hitboxPercent">Границы нажатия</label>
-            <output class="value" id="hitboxPercentValue" for="hitboxPercent">100%</output>
+            <output class="value" id="hitboxPercentValue" for="hitboxPercent">55%</output>
           </div>
-          <input type="range" id="hitboxPercent" min="20" max="200" step="5" value="100" title="Сторона квадратной области нажатия в % от большей стороны картинки. Квадрат расположен по центру; клики вне него проходят на сайт. Рамки перемещения картинки совпадают с рамками хитбокса." aria-label="Границы нажатия: сторона квадратного хитбокса в процентах от большей стороны картинки">
+          <input type="range" id="hitboxPercent" min="20" max="200" step="5" value="55" title="Сторона квадратной области нажатия в % от большей стороны картинки. Квадрат расположен по центру; клики вне него проходят на сайт. Рамки перемещения картинки совпадают с рамками хитбокса." aria-label="Границы нажатия: сторона квадратного хитбокса в процентах от большей стороны картинки">
           <span class="field-hint">Рамки перемещения картинки совпадают с этим квадратом: в край окна упирается хитбокс.</span>
         </div>
 
@@ -124,17 +124,17 @@
           <div class="field field-compact">
             <div class="field-head">
               <label class="label label-small" for="handX">Сдвиг X</label>
-              <output class="value value-small" id="handXValue" for="handX">0%</output>
+              <output class="value value-small" id="handXValue" for="handX">-10%</output>
             </div>
-            <input type="range" id="handX" min="-40" max="40" step="1" value="0" title="Смещение руки влево/вправо, % от ширины картинки" aria-label="Сдвиг руки по горизонтали, в процентах от ширины картинки" aria-describedby="handSettingsLabel">
+            <input type="range" id="handX" min="-40" max="40" step="1" value="-10" title="Смещение руки влево/вправо, % от ширины картинки" aria-label="Сдвиг руки по горизонтали, в процентах от ширины картинки" aria-describedby="handSettingsLabel">
           </div>
 
           <div class="field field-compact">
             <div class="field-head">
               <label class="label label-small" for="handY">Сдвиг Y</label>
-              <output class="value value-small" id="handYValue" for="handY">0%</output>
+              <output class="value value-small" id="handYValue" for="handY">+20%</output>
             </div>
-            <input type="range" id="handY" min="-40" max="80" step="1" value="0" title="Смещение руки вверх/вниз, % от ширины картинки" aria-label="Сдвиг руки по вертикали, в процентах от ширины картинки" aria-describedby="handSettingsLabel">
+            <input type="range" id="handY" min="-40" max="80" step="1" value="20" title="Смещение руки вверх/вниз, % от ширины картинки" aria-label="Сдвиг руки по вертикали, в процентах от ширины картинки" aria-describedby="handSettingsLabel">
           </div>
 
           <div class="field field-compact">
@@ -148,17 +148,17 @@
           <div class="field field-compact">
             <div class="field-head">
               <label class="label label-small" for="handAnimMs">Время «Pat»</label>
-              <output class="value value-small" id="handAnimMsValue" for="handAnimMs">300 мс</output>
+              <output class="value value-small" id="handAnimMsValue" for="handAnimMs">180 мс</output>
             </div>
-            <input type="range" id="handAnimMs" min="50" max="5000" step="10" value="300" title="Общая длительность анимации руки «Pat», миллисекунды: от 50 до 5000. Для своей гифки её кадры масштабируются на это время" aria-label="Длительность анимации руки Pat, миллисекунды" aria-describedby="handSettingsLabel">
+            <input type="range" id="handAnimMs" min="50" max="5000" step="10" value="180" title="Общая длительность анимации руки «Pat», миллисекунды: от 50 до 5000. Для своей гифки её кадры масштабируются на это время" aria-label="Длительность анимации руки Pat, миллисекунды" aria-describedby="handSettingsLabel">
           </div>
 
           <div class="field field-compact">
             <div class="field-head">
               <label class="label label-small" for="handFollow">Следование</label>
-              <output class="value value-small" id="handFollowValue" for="handFollow">100%</output>
+              <output class="value value-small" id="handFollowValue" for="handFollow">50%</output>
             </div>
-            <input type="range" id="handFollow" min="0" max="100" step="1" value="100" title="Насколько рука следует за точкой на картинке при wobble, %: 0 — стоит на месте, 100 — полностью следует за сжатием и наклоном (только позиция, без поворотов)" aria-label="Следование руки за точкой на картинке при wobble, %" aria-describedby="handSettingsLabel">
+            <input type="range" id="handFollow" min="0" max="100" step="1" value="50" title="Насколько рука следует за точкой на картинке при wobble, %: 0 — стоит на месте, 100 — полностью следует за сжатием и наклоном (только позиция, без поворотов)" aria-label="Следование руки за точкой на картинке при wobble, %" aria-describedby="handSettingsLabel">
           </div>
         </div>
 
@@ -188,9 +188,9 @@
           <div class="field field-compact">
             <div class="field-head">
               <label class="label label-small" for="wobbleSquash">Сила сжатия</label>
-              <output class="value value-small" id="wobbleSquashValue" for="wobbleSquash">10%</output>
+              <output class="value value-small" id="wobbleSquashValue" for="wobbleSquash">30%</output>
             </div>
-            <input type="range" id="wobbleSquash" min="-50" max="80" step="1" value="10" title="Сила сжатия при нажатии, %: отрицательные значения вытягивают картинку в первой фазе" aria-label="Сила сжатия картинки, % (от −50 до 80)" aria-describedby="wobbleSettingsLabel">
+            <input type="range" id="wobbleSquash" min="-50" max="80" step="1" value="30" title="Сила сжатия при нажатии, %: отрицательные значения вытягивают картинку в первой фазе" aria-label="Сила сжатия картинки, % (от −50 до 80)" aria-describedby="wobbleSettingsLabel">
           </div>
 
           <div class="field field-compact">
@@ -204,9 +204,9 @@
           <div class="field field-compact">
             <div class="field-head">
               <label class="label label-small" for="wobbleTilt">Наклон в стороны</label>
-              <output class="value value-small" id="wobbleTiltValue" for="wobbleTilt">0°</output>
+              <output class="value value-small" id="wobbleTiltValue" for="wobbleTilt">5°</output>
             </div>
-            <input type="range" id="wobbleTilt" min="-20" max="20" step="1" value="0" title="Покачивание-наклон в стороны, градусы. Знак задаёт сторону первого наклона; 0 — без наклона" aria-label="Наклон картинки в стороны, градусы (от −20 до 20)" aria-describedby="wobbleSettingsLabel">
+            <input type="range" id="wobbleTilt" min="-20" max="20" step="1" value="5" title="Покачивание-наклон в стороны, градусы. Знак задаёт сторону первого наклона; 0 — без наклона" aria-label="Наклон картинки в стороны, градусы (от −20 до 20)" aria-describedby="wobbleSettingsLabel">
           </div>
 
           <div class="field field-compact">

@@ -18,27 +18,27 @@
   const CAT_ASPECT = CAT_NATURAL.height / CAT_NATURAL.width; // высота / ширина
 
   const DEFAULTS = Object.freeze({
-    enabled: false,
-    volume: 0.7,
+    enabled: true,
+    volume: 0.1,
     pitchRange: 2,
-    size: 320,
-    handX: 0,
-    handY: 0,
+    size: 300,
+    handX: -10,
+    handY: 20,
     handScale: 62,
-    handAnimMs: 300,
-    handFollow: 100,
-    posX: 0.72,
-    posY: 0.55,
+    handAnimMs: 180,
+    handFollow: 50,
+    posX: 0.9776478679504814,
+    posY: 0.81745099308954,
     customCat: null,
     customCatAspect: CAT_ASPECT,
     customSound: null,
-    wobbleSquash: 10, // сила сжатия, % (отрицательные — движение в обратную сторону)
+    wobbleSquash: 30, // сила сжатия, % (отрицательные — движение в обратную сторону)
     wobbleStretch: 5, // сила отскока (перелёта), %
     wobbleCompressMs: 90, // длительность фазы сжатия, мс
     wobbleReleaseMs: 270, // длительность фазы разжатия/пружины, мс
-    wobbleTilt: 0, // наклон-покачивание в стороны, градусы (знак — сторона первого наклона)
+    wobbleTilt: 5, // наклон-покачивание в стороны, градусы (знак — сторона первого наклона)
     wobbleRandom: 50, // случайность wobble на каждый pat, %
-    hitboxPercent: 100, // сторона квадратного хитбокса в % от большей стороны картинки
+    hitboxPercent: 55, // сторона квадратного хитбокса в % от большей стороны картинки
     customHandFrames: null, // кадры своей гифки руки (data URL) или null
     customHandDurations: [] // относительные длительности кадров своей гифки, мс
   });
@@ -1186,7 +1186,9 @@
     let volumeChanged = false;
 
     if (Object.prototype.hasOwnProperty.call(changes, 'enabled')) {
-      state.enabled = changes.enabled.newValue === true;
+      state.enabled = changes.enabled.newValue === undefined
+        ? DEFAULTS.enabled
+        : changes.enabled.newValue === true;
       enabledChanged = true;
     }
     if (Object.prototype.hasOwnProperty.call(changes, 'size')) {
@@ -1308,7 +1310,7 @@
 
     try {
       const stored = await chrome.storage.local.get(Object.keys(DEFAULTS));
-      state.enabled = stored.enabled === true;
+      state.enabled = stored.enabled === undefined ? DEFAULTS.enabled : stored.enabled === true;
       state.size = normSize(stored.size);
       state.volume = normVolume(stored.volume);
       state.pitchRange = normPitch(stored.pitchRange);
